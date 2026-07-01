@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="체감온도계">
+<meta name="theme-color" content="#1a237e">
+<title>체감온도계 🌡️</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+body {
+  font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', Arial, sans-serif;
+  background: #f0f2f5;
+  min-height: 100vh;
+  max-width: 480px;
+  margin: 0 auto;
+  padding-bottom: 30px;
+}
+
+/* ─── 헤더 ─── */
+.header {
+  background: #1a237e;
+  color: #fff;
+  padding: 20px 20px 16px;
+  text-align: center;
+}
+.header h1 { font-size: 1.3rem; font-weight: 800; letter-spacing: -0.5px; }
+.header p  { font-size: 0.75rem; color: #90caf9; margin-top: 4px; }
+
+/* ─── 입력 카드 ─── */
+.input-card {
+  background: #fff;
+  margin: 14px 14px 10px;
+  border-radius: 18px;
+  padding: 20px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+}
+
+.input-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.inp-box label {
+  display: block;
+  font-size: 0.78rem;
+  color: #666;
+  font-weight: 600;
+  margin-bottom: 8px;
+  text-align: center;
+}
+
+.inp-box .big-num {
+  display: flex;
+  align-items: center;
+  background: #f5f7ff;
+  border: 2px solid #dde3ff;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.inp-box .big-num button {
+  background: none;
+  border: none;
+  font-size: 1.6rem;
+  color: #1a237e;
+  padding: 10px 13px;
+  cursor: pointer;
+  font-weight: 300;
+  flex-shrink: 0;
+  line-height: 1;
+}
+.inp-box .big-num button:active { background: #e8eaff; }
+
+.inp-box .big-num input {
+  flex: 1;
+  border: none;
+  background: none;
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #1a237e;
+  outline: none;
+  width: 0;
+  min-width: 0;
+  padding: 10px 0;
+}
+.inp-box .big-num input::-webkit-inner-spin-button,
+.inp-box .big-num input::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+.inp-box .unit-tag {
+  text-align: center;
+  font-size: 0.72rem;
+  color: #999;
+  margin-top: 5px;
+}
+
+/* 슬라이더 */
+.slider-row { margin-bottom: 4px; }
+.slider-row label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.73rem;
+  color: #aaa;
+  margin-bottom: 4px;
+  padding: 0 2px;
+}
+input[type=range] {
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  accent-color: #1a237e;
+  cursor: pointer;
+}
+
+/* 계산 버튼 */
+.calc-btn {
+  width: 100%;
+  padding: 15px;
+  border: none;
+  border-radius: 14px;
+  background: #1a237e;
+  color: #fff;
+  font-size: 1.05rem;
+  font-weight: 800;
+  cursor: pointer;
+  letter-spacing: -0.3px;
+  transition: transform 0.1s;
+}
+.calc-btn:active { transform: scale(0.98); }
+
+/* ─── 결과 카드 ─── */
+.result-card {
+  margin: 0 14px 12px;
+  border-radius: 18px;
+  padding: 22px 20px 18px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+  display: none;
+}
+.result-card.show { display: block; }
+
+.result-label { font-size: 0.82rem; color: rgba(255,255,255,0.8); margin-bottom: 4px; font-weight: 600; }
+.result-main {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+.result-temp {
+  font-size: 5rem;
+  font-weight: 900;
+  color: #fff;
+  line-height: 1;
+  letter-spacing: -3px;
+}
+.result-unit { font-size: 1.6rem; color: rgba(255,255,255,0.85); padding-bottom: 8px; }
+
+.result-badge {
+  display: inline-block;
+  background: rgba(255,255,255,0.25);
+  color: #fff;
+  font-size: 1.05rem;
+  font-weight: 800;
+  padding: 6px 18px;
+  border-radius: 30px;
+  margin-bottom: 12px;
+}
+
+/* 입력값 표시 */
+.result-inputs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.result-inputs span {
+  flex: 1;
+  text-align: center;
+  background: rgba(255,255,255,0.15);
+  border-radius: 10px;
+  padding: 8px 4px;
+  font-size: 0.75rem;
+  color: rgba(255,255,255,0.85);
+}
+.result-inputs span b { display: block; font-size: 1.05rem; color: #fff; font-weight: 800; }
+
+/* ─── 작업/휴식 기준 박스 ─── */
+.work-rest-box {
+  background: rgba(0,0,0,0.18);
+  border-radius: 12px;
+  padding: 14px;
+}
+.work-rest-title {
+  font-size: 0.72rem;
+  color: rgba(255,255,255,0.75);
+  font-weight: 700;
+  margin-bottom: 10px;
+  letter-spacing: 0.3px;
+}
+.work-rest-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.work-rest-row:last-child { margin-bottom: 0; }
+.wr-icon {
+  font-size: 1.3rem;
+  flex-shrink: 0;
+  width: 26px;
+  text-align: center;
+}
+.wr-text {
+  font-size: 0.82rem;
+  color: rgba(255,255,255,0.95);
+  line-height: 1.45;
+}
+.wr-text b { color: #fff; font-weight: 800; }
+
+.law-note {
+  font-size: 0.68rem;
+  color: rgba(255,255,255,0.55);
+  margin-top: 10px;
+  text-align: right;
+}
+
+/* 단계 색상 */
+.lvl-safe    { background: linear-gradient(135deg, #2d6a4f, #40916c); }
+.lvl-caution { background: linear-gradient(135deg, #b5860d, #d4a017); }
+.lvl-warning { background: linear-gradient(135deg, #c0532a, #e07b39); }
+.lvl-alert   { background: linear-gradient(135deg, #96281b, #c1392b); }
+.lvl-danger  { background: linear-gradient(135deg, #5c1a6e, #7b2d8b); }
+
+/* ─── 범례 카드 ─── */
+.legend-card {
+  background: #fff;
+  margin: 0 14px 14px;
+  border-radius: 14px;
+  padding: 14px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.legend-title { font-size: 0.75rem; color: #888; font-weight: 700; margin-bottom: 10px; }
+.legend-items { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+.legend-item {
+  border-radius: 10px;
+  padding: 8px 3px;
+  text-align: center;
+  color: #fff;
+}
+.legend-item .l-name  { font-size: 0.72rem; font-weight: 800; }
+.legend-item .l-range { font-size: 0.6rem; opacity: 0.9; margin-top: 2px; }
+</style>
+</head>
+<body>
+
+<!-- 헤더 -->
+<div class="header">
+  <h1>🌡️ 현장 체감온도계</h1>
+  <p>온도·습도 입력 → 체감온도 + 작업/휴식 기준 즉시 확인</p>
+</div>
+
+<!-- 입력 카드 -->
+<div class="input-card">
+  <div class="input-row">
+    <div class="inp-box">
+      <label>🌡️ 기온</label>
+      <div class="big-num">
+        <button onclick="adj('temp',-1)">−</button>
+        <input type="number" id="tempVal" value="30" min="20" max="45" inputmode="decimal" onchange="syncSlider('temp')">
+        <button onclick="adj('temp',+1)">＋</button>
+      </div>
+      <div class="unit-tag">°C</div>
+    </div>
+    <div class="inp-box">
+      <label>💧 습도</label>
+      <div class="big-num">
+        <button onclick="adj('humid',-5)">−</button>
+        <input type="number" id="humidVal" value="60" min="30" max="100" inputmode="decimal" onchange="syncSlider('humid')">
+        <button onclick="adj('humid',+5)">＋</button>
+      </div>
+      <div class="unit-tag">%</div>
+    </div>
+  </div>
+
+  <div class="slider-row">
+    <label><span>기온 슬라이더</span><span id="tempDisp">30°C</span></label>
+    <input type="range" id="tempSlider" min="20" max="45" step="0.5" value="30" oninput="syncNum('temp')">
+  </div>
+  <div class="slider-row" style="margin-bottom:16px;">
+    <label><span>습도 슬라이더</span><span id="humidDisp">60%</span></label>
+    <input type="range" id="humidSlider" min="30" max="100" step="1" value="60" oninput="syncNum('humid')">
+  </div>
+
+  <div style="margin-bottom:12px;">
+    <label style="display:block;font-size:0.78rem;color:#666;font-weight:600;margin-bottom:8px;text-align:center;">📍 점검위치</label>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <input type="text" id="locationVal" placeholder="위치를 입력하세요" inputmode="text"
+        style="flex:1;padding:12px 16px;border:2px solid #dde3ff;border-radius:14px;font-size:1rem;color:#1a237e;background:#f5f7ff;outline:none;text-align:center;">
+      <button onclick="clearLocation()" title="위치 초기화"
+        style="flex-shrink:0;padding:12px 14px;border:2px solid #dde3ff;border-radius:14px;background:#f5f7ff;color:#888;font-size:1rem;cursor:pointer;">✕</button>
+    </div>
+  </div>
+  <div style="margin-bottom:16px;">
+    <label style="display:block;font-size:0.78rem;color:#666;font-weight:600;margin-bottom:8px;text-align:center;">👤 이름 (선택)</label>
+    <input type="text" id="nameVal" placeholder="이름을 입력하세요" inputmode="text"
+      style="width:100%;padding:12px 16px;border:2px solid #dde3ff;border-radius:14px;font-size:1rem;color:#1a237e;background:#f5f7ff;outline:none;text-align:center;">
+  </div>
+
+  <button class="calc-btn" onclick="userClicked=true;calculate()">📊 체감온도 계산</button>
+</div>
+
+<!-- 결과 카드 -->
+<div class="result-card" id="resultCard">
+  <div class="result-label">체감온도</div>
+  <div class="result-main">
+    <div class="result-temp" id="rTemp">--</div>
+    <div class="result-unit">°C</div>
+  </div>
+  <div class="result-badge" id="rBadge">--</div>
+
+  <div class="result-inputs">
+    <span>기온<br><b id="rTempIn">--</b></span>
+    <span>습도<br><b id="rHumidIn">--</b></span>
+  </div>
+
+  <!-- 작업/휴식 기준 -->
+  <div class="work-rest-box" id="workRestBox"></div>
+</div>
+
+<!-- 범례 -->
+<div class="legend-card">
+  <div class="legend-title">📋 체감온도 단계 기준</div>
+  <div class="legend-items">
+    <div class="legend-item lvl-safe">
+      <div class="l-name">안전</div>
+      <div class="l-range">~31°C</div>
+    </div>
+    <div class="legend-item lvl-caution">
+      <div class="l-name">관심</div>
+      <div class="l-range">31~33°C</div>
+    </div>
+    <div class="legend-item lvl-warning">
+      <div class="l-name">주의</div>
+      <div class="l-range">33~35°C</div>
+    </div>
+    <div class="legend-item lvl-alert">
+      <div class="l-name">경고</div>
+      <div class="l-range">35~38°C</div>
+    </div>
+    <div class="legend-item lvl-danger">
+      <div class="l-name">위험</div>
+      <div class="l-range">38°C~</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── 산출표 데이터 ───
+const TABLE = {
+  25:[24.6,25.1,25.5,25.9,26.2,26.6,27.0,27.3,27.7,28.0,28.4],
+  26:[25.6,26.0,26.5,26.9,27.2,27.6,28.0,28.4,28.7,29.1,29.4],
+  27:[26.6,27.0,27.5,27.9,28.2,28.6,29.0,29.4,29.7,30.1,30.5],
+  28:[27.6,28.0,28.4,28.9,29.3,29.7,30.0,30.4,30.8,31.1,31.5],
+  29:[28.6,29.0,29.4,29.9,30.3,30.7,31.1,31.4,31.8,32.2,32.6],
+  30:[29.5,30.0,30.4,30.9,31.3,31.7,32.1,32.5,32.9,33.2,33.6],
+  31:[30.5,31.0,31.4,31.9,32.3,32.7,33.1,33.5,33.9,34.3,34.6],
+  32:[31.5,32.0,32.4,32.9,33.3,33.7,34.1,34.5,34.9,35.3,35.7],
+  33:[32.5,33.0,33.5,33.9,34.3,34.8,35.2,35.6,36.0,36.4,36.7],
+  34:[33.5,34.0,34.5,34.9,35.4,35.8,36.2,36.7,37.0,37.4,37.8],
+  35:[34.5,35.0,35.5,35.9,36.4,36.8,37.2,37.7,38.1,38.5,38.9],
+  36:[35.4,36.0,36.5,36.9,37.4,37.8,38.3,38.7,39.1,39.5,39.9],
+  37:[36.4,37.0,37.5,38.0,38.4,38.9,39.3,39.7,40.2,40.6,41.0],
+  38:[37.4,38.0,38.5,39.0,39.5,39.9,40.4,40.8,41.2,41.6,42.0],
+  39:[38.4,39.0,39.5,40.0,40.5,40.9,41.4,41.8,42.3,42.7,43.1],
+  40:[39.4,40.0,40.5,41.0,41.5,42.0,42.4,42.9,43.3,43.7,44.1]
+};
+const HUMIDS = [50,55,60,65,70,75,80,85,90,95,100];
+
+// ─── 체감온도 계산 (보간) ───
+function interpolate(T, H) {
+  const tMin=25, tMax=40, hMin=50, hMax=100;
+  if (T < tMin || T > tMax || H > hMax) return calcNoaa(T, H);
+  if (H < 40) return T; // 습도 40% 미만은 표·NOAA 공식 모두 신뢰 불가 → 실측온도 반환
+
+  const t0=Math.floor(T), t1=Math.min(tMax,t0+1);
+  const tF=T-t0;
+
+  if (H < hMin) {
+    // 습도 40~50%: 표(TABLE)의 50%→55% 구간 기울기로 아래쪽을 연장 추정.
+    // (예전에는 이 구간에서 NOAA 공식으로 바로 전환되어, 습도가 더 낮은데
+    //  체감온도가 표 기준보다 5℃ 이상 튀는 불연속이 발생했음 → 표 추세로 통일)
+    const steps = (hMin - H) / 5;
+    const v0 = TABLE[t0][0] - (TABLE[t0][1] - TABLE[t0][0]) * steps;
+    const v1 = TABLE[t1][0] - (TABLE[t1][1] - TABLE[t1][0]) * steps;
+    return v0 * (1 - tF) + v1 * tF;
+  }
+
+  const hIdx=(H-hMin)/5;
+  const h0i=Math.floor(hIdx), h1i=Math.min(10,h0i+1);
+  const h0=hMin+h0i*5, h1=hMin+h1i*5;
+  const hF=(H-h0)/(h1-h0||1);
+  const v00=TABLE[t0]?.[h0i]??calcNoaa(t0,h0);
+  const v10=TABLE[t1]?.[h0i]??calcNoaa(t1,h0);
+  const v01=TABLE[t0]?.[h1i]??calcNoaa(t0,h1);
+  const v11=TABLE[t1]?.[h1i]??calcNoaa(t1,h1);
+  return v00*(1-tF)*(1-hF)+v10*tF*(1-hF)+v01*(1-tF)*hF+v11*tF*hF;
+}
+function calcNoaa(T, H) {
+  if (T < 27) return T;
+  if (H < 40) return T; // 습도 40% 미만은 NOAA 공식 적용 불가 → 실제 온도 반환
+  const Tf=T*9/5+32;
+  let hi=-42.379+2.04901523*Tf+10.14333127*H-0.22475541*Tf*H
+    -0.00683783*Tf*Tf-0.05481717*H*H+0.00122874*Tf*Tf*H
+    +0.00085282*Tf*H*H-0.00000199*Tf*Tf*H*H;
+  return (hi-32)*5/9;
+}
+
+// ─── 단계 & 작업/휴식 기준 ───
+function getLevel(v) {
+  if (v >= 38) return {
+    cls: 'lvl-danger',
+    badge: '🚨 위험',
+    rows: [
+      { icon:'⏱️', text: '<b>매시간 15분 이상</b> 시원한 곳에서 휴식' },
+      { icon:'🚫', text: '<b>오후 2~5시 옥외작업 중지</b> (긴급작업 제외)' },
+      { icon:'👤', text: '온열질환 민감군(고령·기저질환) <b>옥외작업 제한</b>' },
+      { icon:'🧑‍⚕️', text: '담당자 지정 → <b>근로자 건강상태 수시 확인</b>' },
+      { icon:'💧', text: '매 15~20분마다 <b>시원한 물 한 컵</b> 섭취' }
+    ]
+  };
+  if (v >= 35) return {
+    cls: 'lvl-alert',
+    badge: '⛔ 경고',
+    rows: [
+      { icon:'⏱️', text: '<b>매시간 15분 이상</b> 시원한 그늘에서 휴식' },
+      { icon:'☀️', text: '<b>오후 2~5시 옥외작업 자제</b> (불가피 시 최소화)' },
+      { icon:'🧑‍⚕️', text: '담당자 지정 → <b>근로자 건강상태 수시 확인</b>' },
+      { icon:'💧', text: '매 15~20분마다 <b>시원한 물 한 컵</b> 섭취' }
+    ]
+  };
+  if (v >= 33) return {
+    cls: 'lvl-warning',
+    badge: '⚠️ 주의',
+    rows: [
+      { icon:'⏱️', text: '<b>2시간 작업 후 20분 이상 휴식</b> (법적 의무)' },
+      { icon:'🏠', text: '그늘·냉방 휴식공간 확보 필수' },
+      { icon:'💧', text: '매 15~20분마다 <b>시원한 물 한 컵</b> 섭취' },
+      { icon:'👁️', text: '어지러움·두통 증상 시 즉시 작업 중단' }
+    ]
+  };
+  if (v >= 31) return {
+    cls: 'lvl-caution',
+    badge: '🟡 관심',
+    rows: [
+      { icon:'⏱️', text: '2시간 이상 작업 시 <b>주기적 휴식</b> 또는 작업시간대 조정' },
+      { icon:'💧', text: '규칙적으로 <b>수분 보충</b>' },
+      { icon:'👁️', text: '고령자·기저질환자 상태 주의 관찰' }
+    ]
+  };
+  return {
+    cls: 'lvl-safe',
+    badge: '✅ 안전',
+    rows: [
+      { icon:'😊', text: '비교적 쾌적한 작업 환경입니다' },
+      { icon:'💧', text: '기본적인 <b>수분 보충</b>을 잊지 마세요' }
+    ]
+  };
+}
+
+// ─── 슬라이더 동기화 ───
+function syncSlider(type) {
+  if (type==='temp') {
+    const v=parseFloat(document.getElementById('tempVal').value)||30;
+    document.getElementById('tempSlider').value=v;
+    document.getElementById('tempDisp').textContent=v+'°C';
+  } else {
+    const v=parseFloat(document.getElementById('humidVal').value)||60;
+    document.getElementById('humidSlider').value=v;
+    document.getElementById('humidDisp').textContent=v+'%';
+  }
+}
+function syncNum(type) {
+  if (type==='temp') {
+    const v=document.getElementById('tempSlider').value;
+    document.getElementById('tempVal').value=v;
+    document.getElementById('tempDisp').textContent=v+'°C';
+  } else {
+    const v=document.getElementById('humidSlider').value;
+    document.getElementById('humidVal').value=v;
+    document.getElementById('humidDisp').textContent=v+'%';
+  }
+}
+function adj(type, delta) {
+  if (type==='temp') {
+    const el=document.getElementById('tempVal');
+    el.value=Math.min(45,Math.max(20,(parseFloat(el.value)||30)+delta));
+    syncSlider('temp');
+  } else {
+    const el=document.getElementById('humidVal');
+    el.value=Math.min(100,Math.max(30,(parseFloat(el.value)||60)+delta));
+    syncSlider('humid');
+  }
+}
+
+// ─── 계산 ───
+let userClicked = false;
+function calculate() {
+  const T=parseFloat(document.getElementById('tempVal').value);
+  const H=parseFloat(document.getElementById('humidVal').value);
+  if (isNaN(T)||isNaN(H)) return;
+
+  const feel=interpolate(T,H);
+  const lv=getLevel(feel);
+
+  const card=document.getElementById('resultCard');
+  card.className='result-card show '+lv.cls;
+  document.getElementById('rTemp').textContent=feel.toFixed(1);
+  document.getElementById('rBadge').textContent=lv.badge;
+  document.getElementById('rTempIn').textContent=T+'°C';
+  document.getElementById('rHumidIn').textContent=H+'%';
+
+  // 작업/휴식 기준 렌더
+  const box=document.getElementById('workRestBox');
+  box.innerHTML=`<div class="work-rest-title">📋 작업·휴식 기준 (고용노동부)</div>`
+    + lv.rows.map(r=>`
+      <div class="work-rest-row">
+        <span class="wr-icon">${r.icon}</span>
+        <span class="wr-text">${r.text}</span>
+      </div>`).join('')
+    +`<div class="law-note">산업안전보건기준에 관한 규칙 (2025.07.17 시행)</div>`;
+
+  card.scrollIntoView({behavior:'smooth',block:'nearest'});
+
+  // 기록 저장 (버튼 클릭 시에만)
+  if (userClicked) saveRecord(T, H, feel, lv.badge);
+}
+
+// ─── Google Sheets 기록 (Make.com 웹훅 경유) ───
+const WEBHOOK_URL = 'https://hook.eu1.make.com/mynep6q6a7vadjrnao22gkfh3pjm7upq';
+
+function saveRecord(temp, humid, feel, level) {
+  const location = document.getElementById('locationVal').value || '미입력';
+  const name = document.getElementById('nameVal').value || '미입력';
+  const now = new Date();
+  const dateStr = now.getFullYear() + '. ' + (now.getMonth()+1) + '. ' + now.getDate() + '. '
+    + (now.getHours() < 12 ? '오전 ' : '오후 ')
+    + (now.getHours() % 12 || 12) + ':' + String(now.getMinutes()).padStart(2,'0') + ':' + String(now.getSeconds()).padStart(2,'0');
+  const url = WEBHOOK_URL
+    + '?location=' + encodeURIComponent(location)
+    + '&name=' + encodeURIComponent(name)
+    + '&date=' + encodeURIComponent(dateStr)
+    + '&temp=' + temp
+    + '&humid=' + humid
+    + '&feel=' + feel.toFixed(1)
+    + '&level=' + encodeURIComponent(level)
+    + '&t=' + Date.now();
+  fetch(url, { mode: 'no-cors' }).catch(() => {
+    const s = document.createElement('script');
+    s.src = url;
+    document.head.appendChild(s);
+    setTimeout(() => { if (s.parentNode) s.remove(); }, 10000);
+  });
+}
+
+// 버전 체크 - 구버전 캐시 강제 새로고침
+const APP_VERSION = '20260618k';
+if (localStorage.getItem('appVersion') !== APP_VERSION) {
+  localStorage.setItem('appVersion', APP_VERSION);
+  location.reload(true);
+}
+
+// 점검위치 저장/불러오기
+const locationInput = document.getElementById('locationVal');
+const savedLocation = localStorage.getItem('savedLocation');
+if (savedLocation) locationInput.value = savedLocation;
+locationInput.addEventListener('input', () => {
+  localStorage.setItem('savedLocation', locationInput.value);
+});
+locationInput.addEventListener('change', () => {
+  localStorage.setItem('savedLocation', locationInput.value);
+});
+function clearLocation() {
+  locationInput.value = '';
+  localStorage.removeItem('savedLocation');
+  locationInput.focus();
+}
+
+// 이름 저장/불러오기
+const nameInput = document.getElementById('nameVal');
+const savedName = localStorage.getItem('savedName');
+if (savedName) nameInput.value = savedName;
+nameInput.addEventListener('change', () => {
+  localStorage.setItem('savedName', nameInput.value);
+});
+
+// 초기 실행
+calculate();
+</script>
+</body>
+</html>
