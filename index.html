@@ -539,8 +539,8 @@ function calculate() {
   if (userClicked) saveRecord(T, H, feel, lv.badge);
 }
 
-// ─── Google Sheets 기록 (Make.com 웹훅 경유) ───
-const WEBHOOK_URL = 'https://hook.eu1.make.com/mynep6q6a7vadjrnao22gkfh3pjm7upq';
+// ─── Google Sheets 기록 (구글 앱스 스크립트 직접 연결, 무료·무제한) ───
+const WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbypHPAnfGZoyi9I5ZoPu4Tt2xBLYATsLwbGQFpCdZdG27HwmjRk8hlcgICw7XldZSJ2/exec';
 
 function saveRecord(temp, humid, feel, level) {
   const location = document.getElementById('locationVal').value || '미입력';
@@ -567,7 +567,7 @@ function saveRecord(temp, humid, feel, level) {
 }
 
 // 버전 체크 - 구버전 캐시 강제 새로고침
-const APP_VERSION = '20260618k';
+const APP_VERSION = '20260713a';
 if (localStorage.getItem('appVersion') !== APP_VERSION) {
   localStorage.setItem('appVersion', APP_VERSION);
   location.reload(true);
